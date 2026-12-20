@@ -1,0 +1,94 @@
+// コードの種類・構成音・ダイアトニックコードの定義。
+
+import { type Note, noteName, parseNote, spellingsOf, transpose } from "./note";
+
+export type QualityId = "M" | "m" | "dim" | "aug" | "M7" | "7" | "m7" | "m7b5" | "dim7";
+
+interface QualityDef {
+  /** コード名の末尾（例: "m7(♭5)"） */
+  suffix: string;
+  /** 選択肢などに出す名前 */
+  label: string;
+  /** 根音からの音程。[文字名の差, 半音の数] */
+  intervals: [number, number][];
+}
+
+const R: [number, number] = [0, 0];
+const M3: [number, number] = [2, 4];
+const m3: [number, number] = [2, 3];
+const P5: [number, number] = [4, 7];
+const d5: [number, number] = [4, 6];
+const A5: [number, number] = [4, 8];
+const M7: [number, number] = [6, 11];
+const m7: [number, number] = [6, 10];
+const d7: [number, number] = [6, 9];
+
+// 日本の慣習では "dim" が dim7 を指すことが多いので、減三和音は m(♭5) と書く
+export const QUALITIES: Record<QualityId, QualityDef> = {
+  M: { suffix: "", label: "メジャー", intervals: [R, M3, P5] },
+  m: { suffix: "m", label: "マイナー", intervals: [R, m3, P5] },
+  dim: { suffix: "m(♭5)", label: "m(♭5)", intervals: [R, m3, d5] },
+  aug: { suffix: "aug", label: "aug", intervals: [R, M3, A5] },
+  M7: { suffix: "M7", label: "M7", intervals: [R, M3, P5, M7] },
+  "7": { suffix: "7", label: "7", intervals: [R, M3, P5, m7] },
+  m7: { suffix: "m7", label: "m7", intervals: [R, m3, P5, m7] },
+  m7b5: { suffix: "m7(♭5)", label: "m7(♭5)", intervals: [R, m3, d5, m7] },
+  dim7: { suffix: "dim7", label: "dim7", intervals: [R, m3, d5, d7] },
+};
+
+/** コードの構成音（根音から積み上げた順） */
+export function chordTones(root: Note, quality: QualityId): Note[] {
+  return QUALITIES[quality].intervals.map(([steps, semis]) => transpose(root, steps, semis));
+}
+
+export function chordName(root: Note, quality: QualityId): string {
+  return noteName(root) + QUALITIES[quality].suffix;
+}
+
+/** 「F（F・A・C）」の形 */
+export function chordWithTones(root: Note, quality: QualityId): string {
+  return `${chordName(root, quality)}（${chordTones(root, quality).map(noteName).join("・")}）`;
+}
+
+/**
+ * 根音のピッチクラスとコードの種類から、読みやすい綴りの根音を選ぶ。
+ * 構成音の変化記号が少ない綴りを優先する（例: ピッチクラス 1 の dim7 は D♭ ではなく C♯）。
+ */
+export function spellRoot(pc: number, quality: QualityId): Note {
+  const score = (root: Note) => {
+    const tones = chordTones(root, quality);
+    const maxAcc = Math.max(...tones.map((t) => Math.abs(t.acc)));
+    const totalAcc = tones.reduce((s, t) => s + Math.abs(t.acc), 0);
+    return maxAcc * 100 + totalAcc;
+  };
+  let best: Note | null = null;
+  for (const cand of spellingsOf(pc)) {
+    if (best === null || score(cand) < score(best)) best = cand;
+  }
+  return best!;
+}
+
+// ---- 長調のダイアトニック ----
+
+/** 出題に使う長調の主音（調号が 6 個以内になる綴り） */
+export const MAJOR_KEYS: Note[] = ["C", "G", "D", "A", "E", "B", "F#", "Db", "Ab", "Eb", "Bb", "F"].map(parseNote);
+
+const MAJOR_SCALE_SEMIS = [0, 2, 4, 5, 7, 9, 11];
+
+/** 長調の degree 度（0 始まり）の音 */
+export function scaleNote(tonic: Note, degree: number): Note {
+  return transpose(tonic, degree, MAJOR_SCALE_SEMIS[degree]);
+}
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+const DIATONIC_TRIADS: QualityId[] = ["M", "m", "m", "M", "M", "m", "dim"];
+const DIATONIC_SEVENTHS: QualityId[] = ["M7", "m7", "m7", "M7", "7", "m7", "m7b5"];
+
+export function diatonicQuality(degree: number, seventh: boolean): QualityId {
+  return (seventh ? DIATONIC_SEVENTHS : DIATONIC_TRIADS)[degree];
+}
+
+/** 度数表記（例: "IIm7"、"VIIm(♭5)"） */
+export function romanName(degree: number, seventh: boolean): string {
+  return ROMAN[degree] + QUALITIES[diatonicQuality(degree, seventh)].suffix;
+}
