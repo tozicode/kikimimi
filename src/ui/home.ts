@@ -1,0 +1,76 @@
+// ホーム画面：ドリルの一覧。
+
+import { SAMPLE_CREDIT } from "./credits";
+import { DRILLS, type Drill, TRACK_NAMES } from "../quiz/drills";
+import { isMastered, recentTally } from "../quiz/stats";
+import { h, mount } from "./dom";
+import { startQuiz } from "./quiz";
+import { showStats } from "./statsView";
+import { getHistory } from "./store";
+
+const EARPHONE_KEY = "kikimimi.earphoneNotice";
+
+/** そのドリルに取り組むのをすすめるか（トラックの先頭か、前のドリルを身に付けていて、自分はまだ） */
+function isRecommended(drill: Drill): boolean {
+  const history = getHistory();
+  const i = DRILLS.indexOf(drill);
+  const prev = DRILLS[i - 1];
+  const prevDone = !prev || prev.track !== drill.track || isMastered(history, prev.id);
+  return prevDone && !isMastered(history, drill.id);
+}
+
+function drillCard(drill: Drill): HTMLElement {
+  const history = getHistory();
+  const t = recentTally(history, drill.id);
+  const badge = isMastered(history, drill.id)
+    ? h("span", { class: "badge done" }, "身に付いた")
+    : isRecommended(drill)
+      ? h("span", { class: "badge next" }, "次はこれ")
+      : null;
+  return h(
+    "button",
+    { class: "drill", onclick: () => void startQuiz(drill) },
+    h("div", { class: "drill-head" }, h("span", { class: "drill-title" }, drill.title), badge),
+    h("div", { class: "drill-desc" }, drill.description),
+    t.total > 0 ? h("div", { class: "drill-stat" }, `直近 ${t.total} 問で ${t.correct} 問正解`) : null,
+  );
+}
+
+function earphoneNotice(): HTMLElement | null {
+  if (localStorage.getItem(EARPHONE_KEY)) return null;
+  const box = h(
+    "div",
+    { class: "notice" },
+    h("p", {}, "イヤホンでの練習をおすすめします。スマホのスピーカーでは低音（ベース）がほとんど聞こえません。"),
+    h(
+      "button",
+      {
+        class: "small",
+        onclick: () => {
+          localStorage.setItem(EARPHONE_KEY, "1");
+          box.remove();
+        },
+      },
+      "わかった",
+    ),
+  );
+  return box;
+}
+
+export function showHome(): void {
+  const tracks = ([1, 2] as const).map((track) =>
+    h(
+      "section",
+      { class: "track" },
+      h("h2", {}, TRACK_NAMES[track]),
+      DRILLS.filter((d) => d.track === track).map(drillCard),
+    ),
+  );
+  mount(
+    h("header", { class: "home-header" }, h("h1", {}, "kikimimi"), h("p", { class: "sub" }, "聞き耳 ― コード音感の訓練")),
+    earphoneNotice(),
+    ...tracks,
+    h("nav", { class: "home-nav" }, h("button", { class: "secondary", onclick: showStats }, "統計を見る")),
+    h("footer", {}, SAMPLE_CREDIT),
+  );
+}
