@@ -1,10 +1,11 @@
 // 音の再生（Tone.js のサンプラー）。
-// ピアノは Salamander Grand Piano（CC-BY 3.0）を短 3 度おきに読み込み、間は音程をずらして埋める。
+// ピアノは同梱の Salamander Grand Piano（CC-BY 3.0）を短 3 度おきに読み込み、間は音程をずらして埋める。
 
 import * as Tone from "tone";
 import type { SoundEvent } from "../theory/voicing";
 
-export const SAMPLE_BASE_URL = "https://tonejs.github.io/audio/salamander/";
+/** 同梱しているサンプルの場所（public/samples/salamander/） */
+export const SAMPLE_BASE_URL = `${import.meta.env.BASE_URL}samples/salamander/`;
 
 /** A1〜C7 の短 3 度おき（C・D♯・F♯・A）のサンプル */
 function sampleUrls(): Record<string, string> {

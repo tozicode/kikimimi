@@ -24,18 +24,8 @@ export default defineConfig(({ command }) => ({
         ],
       },
       workbox: {
-        // ピアノのサンプルは一度読み込んだら端末に保存し、オフラインでも鳴らせるようにする
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.origin === "https://tonejs.github.io" && url.pathname.startsWith("/audio/salamander/"),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "piano-samples",
-              expiration: { maxEntries: 64 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
+        // ピアノのサンプルもインストール時に端末へ保存し、オフラインでも鳴らせるようにする
+        globPatterns: ["**/*.{js,css,html,svg,png,mp3}"],
       },
     }),
   ],
