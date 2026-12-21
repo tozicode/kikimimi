@@ -2,7 +2,10 @@
 
 import { type Note, noteName, parseNote, spellingsOf, transpose } from "./note";
 
-export type QualityId = "M" | "m" | "dim" | "aug" | "M7" | "7" | "m7" | "m7b5" | "dim7";
+export type QualityId =
+  | "M" | "m" | "dim" | "aug"
+  | "M7" | "7" | "m7" | "m7b5" | "dim7"
+  | "sus4" | "sus2" | "add9" | "madd9" | "6" | "m6";
 
 interface QualityDef {
   /** コード名の末尾（例: "m7(♭5)"） */
@@ -16,12 +19,16 @@ interface QualityDef {
 const R: [number, number] = [0, 0];
 const M3: [number, number] = [2, 4];
 const m3: [number, number] = [2, 3];
+const P4: [number, number] = [3, 5];
 const P5: [number, number] = [4, 7];
 const d5: [number, number] = [4, 6];
 const A5: [number, number] = [4, 8];
 const M7: [number, number] = [6, 11];
 const m7: [number, number] = [6, 10];
 const d7: [number, number] = [6, 9];
+const M6: [number, number] = [5, 9];
+/** 長 2 度。add9 の 9th もオクターブを持たない音名としては同じ */
+const M2: [number, number] = [1, 2];
 
 // 日本の慣習では "dim" が dim7 を指すことが多いので、減三和音は m(♭5) と書く
 export const QUALITIES: Record<QualityId, QualityDef> = {
@@ -34,6 +41,12 @@ export const QUALITIES: Record<QualityId, QualityDef> = {
   m7: { suffix: "m7", label: "m7", intervals: [R, m3, P5, m7] },
   m7b5: { suffix: "m7(♭5)", label: "m7(♭5)", intervals: [R, m3, d5, m7] },
   dim7: { suffix: "dim7", label: "dim7", intervals: [R, m3, d5, d7] },
+  sus4: { suffix: "sus4", label: "sus4", intervals: [R, P4, P5] },
+  sus2: { suffix: "sus2", label: "sus2", intervals: [R, M2, P5] },
+  add9: { suffix: "add9", label: "add9", intervals: [R, M3, P5, M2] },
+  madd9: { suffix: "m(add9)", label: "m(add9)", intervals: [R, m3, P5, M2] },
+  "6": { suffix: "6", label: "6", intervals: [R, M3, P5, M6] },
+  m6: { suffix: "m6", label: "m6", intervals: [R, m3, P5, M6] },
 };
 
 /** コードの構成音（根音から積み上げた順） */

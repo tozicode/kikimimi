@@ -51,7 +51,16 @@ describe("出題の重み付け", () => {
     const d = findDrill("diatonic-triad");
     for (let i = 0; i < 50; i++) {
       const q = makeQuestion(d, [], Math.random, "0");
-      expect(d.choices.map((c) => c.id)).toContain(q.answer);
+      expect(d.choices.map((c) => c.id)).toContain(q.answer[0]);
+    }
+  });
+
+  it("進行の書き取りは、決まった数のコードを出し、同じコードを続けない", () => {
+    const d = findDrill("progression-4");
+    for (let i = 0; i < 200; i++) {
+      const { answer } = makeQuestion(d, [], Math.random, "0");
+      expect(answer).toHaveLength(4);
+      for (let k = 1; k < 4; k++) expect(answer[k]).not.toBe(answer[k - 1]);
     }
   });
 });

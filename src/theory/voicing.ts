@@ -31,6 +31,12 @@ export function closeVoicing(pcs: number[], inversion: number, low: number): num
   return result;
 }
 
+/** 密集配置のうち、最低音が low に最も近い（low 以上の）転回形を選ぶ。続けて鳴らすコードの音域をそろえるのに使う */
+export function closestVoicing(pcs: number[], low: number): number[] {
+  const voicings = pcs.map((_, inversion) => closeVoicing(pcs, inversion, low));
+  return voicings.reduce((best, v) => (v[0] < best[0] ? v : best));
+}
+
 /** ベースを置く音域の下端（E2）。ベースはここから 1 オクターブ以内に置く */
 export const BASS_LOW = 40;
 

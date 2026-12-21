@@ -57,9 +57,46 @@ describe("ドリル", () => {
     expect(d.render("m", { rootPc: 6, inversion: 0, low: 48 }).detail).toBe("根音 F♯ なら F♯m（F♯・A・C♯）");
   });
 
+  it("響きの色のドリルは、選択肢どうしの構成音が（最低音も含めて）重ならない", () => {
+    // 転回で別のコードと同じ音になる種類（sus2 と sus4、6 と m7 など）を、答えの決まらない形で出さないため
+    const signature = (notes: number[]) => {
+      const bass = Math.min(...notes) % 12;
+      return `${bass}:${[...new Set(notes.map((n) => n % 12))].sort((a, b) => a - b).join(",")}`;
+    };
+    for (const id of ["quality-sus", "quality-added"]) {
+      const d = findDrill(id);
+      const seen = new Map<string, string>();
+      for (let rootPc = 0; rootPc < 12; rootPc++) {
+        for (let inversion = 0; inversion < 12; inversion++) {
+          for (const c of d.choices) {
+            const sig = signature(d.render(c.id, { rootPc, inversion, low: 55 }).notes);
+            expect(seen.get(sig) ?? c.id).toBe(c.id);
+            seen.set(sig, c.id);
+          }
+        }
+      }
+    }
+  });
+
+  it("add9 は 9th を上の和音の中に含み、構成音を正しく綴る", () => {
+    const r = findDrill("quality-sus").render("add9", { rootPc: 0, inversion: 0, low: 60 });
+    expect(r.notes).toEqual([48, 60, 62, 64, 67]);
+    expect(r.detail).toBe("根音 C なら Cadd9（C・E・G・D）");
+  });
+
+  it("進行の書き取りは、上の和音の音域がそろい、詳細に構成音を出す", () => {
+    const d = findDrill("progression-4");
+    const ctx = { tonic: { letter: 0, acc: 0 } as const, inversion: 0, low: 60 };
+    expect(d.render("0", ctx).notes).toEqual([48, 60, 64, 67]); // C（基本形）
+    expect(d.render("3", ctx).notes).toEqual([41, 60, 65, 69]); // F/C の形
+    expect(d.render("4", ctx).notes).toEqual([43, 62, 67, 71]); // G/D の形
+    expect(d.render("5", ctx).detail).toBe("Am（A・C・E）");
+  });
+
   it("次のドリルは同じトラックの中だけで進む", () => {
     expect(nextDrill("bass-degree")?.id).toBe("diatonic-primary");
-    expect(nextDrill("diatonic-seventh")).toBeNull();
+    expect(nextDrill("diatonic-seventh")?.id).toBe("progression-2");
+    expect(nextDrill("progression-4")).toBeNull();
     expect(nextDrill("quality-basic")?.id).toBe("quality-triad");
   });
 });

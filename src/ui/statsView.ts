@@ -39,7 +39,7 @@ function drillSection(drill: Drill): HTMLElement | null {
     "section",
     { class: "stats-drill" },
     h("h2", {}, drill.title),
-    h("p", {}, `全 ${total} 問で正答率 ${pct(correct, total)}`),
+    h("p", {}, `全 ${total} ${drill.length > 1 ? "コード" : "問"}で正答率 ${pct(correct, total)}`),
     ...rows,
     top.length > 0
       ? h(

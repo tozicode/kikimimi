@@ -214,6 +214,7 @@ footer {
 }
 
 .choices.n3,
+.choices.n6,
 .choices.n7 {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -240,6 +241,85 @@ footer {
   opacity: 1;
   border-color: var(--ng);
   background: color-mix(in srgb, var(--ng) 25%, var(--panel));
+}
+
+/* 進行の書き取りの解答欄 */
+
+.answer-row {
+  margin-bottom: 16px;
+}
+
+.slots,
+.slot-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.slot-buttons {
+  margin-top: 8px;
+}
+
+.slot-buttons button {
+  flex: 1;
+}
+
+.slot-buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.slot-buttons .submit:not(:disabled) {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: bold;
+}
+
+.slot {
+  flex: 1;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  font-size: 1.1em;
+  font-weight: bold;
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius);
+}
+
+.slot.current {
+  border: 1px solid var(--accent);
+}
+
+.slot.correct {
+  border: 1px solid var(--ok);
+  background: color-mix(in srgb, var(--ok) 25%, var(--panel));
+}
+
+.slot.wrong {
+  border: 1px solid var(--ng);
+  background: color-mix(in srgb, var(--ng) 25%, var(--panel));
+}
+
+.answer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.answer-list li {
+  display: grid;
+  grid-template-columns: 4em 1fr;
+  align-items: baseline;
+}
+
+.answer-roman {
+  font-size: 1.3em;
+  font-weight: bold;
+}
+
+.answer-given {
+  display: block;
+  color: var(--ng);
+  font-size: 0.9em;
 }
 
 .feedback {

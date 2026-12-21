@@ -2,7 +2,7 @@
 
 import type { Rng } from "./drills";
 
-/** 1 問ぶんの回答 */
+/** コード 1 つぶんの回答（進行の書き取りでは、1 問でコードの数だけ記録する） */
 export interface AnswerRecord {
   /** ドリルの id */
   d: string;
@@ -29,13 +29,12 @@ export function recentTally(history: AnswerRecord[], drillId: string, n = 20): T
   return { correct: recent.filter((r) => r.a === r.g).length, total: recent.length };
 }
 
-/** 次のドリルをすすめる基準：直近 20 問すべて回答済みで正答率 85% 以上 */
-export const SUGGEST_COUNT = 20;
+/** 次のドリルをすすめる基準：直近 1 セッションぶん（n 個）すべて回答済みで正答率 85% 以上 */
 export const SUGGEST_RATE = 0.85;
 
-export function isMastered(history: AnswerRecord[], drillId: string): boolean {
-  const t = recentTally(history, drillId, SUGGEST_COUNT);
-  return t.total >= SUGGEST_COUNT && t.correct / t.total >= SUGGEST_RATE;
+export function isMastered(history: AnswerRecord[], drillId: string, n = 20): boolean {
+  const t = recentTally(history, drillId, n);
+  return t.total >= n && t.correct / t.total >= SUGGEST_RATE;
 }
 
 /** 正解の選択肢ごとの正答数 */

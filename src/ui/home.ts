@@ -1,7 +1,7 @@
 // ホーム画面：ドリルの一覧。
 
 import { SAMPLE_CREDIT } from "./credits";
-import { DRILLS, type Drill, TRACK_NAMES } from "../quiz/drills";
+import { DRILLS, type Drill, TRACK_NAMES, chordsPerSession } from "../quiz/drills";
 import { isMastered, recentTally } from "../quiz/stats";
 import { h, mount } from "./dom";
 import { startQuiz } from "./quiz";
@@ -10,19 +10,20 @@ import { getHistory } from "./store";
 
 const EARPHONE_KEY = "kikimimi.earphoneNotice";
 
+const mastered = (drill: Drill) => isMastered(getHistory(), drill.id, chordsPerSession(drill));
+
 /** そのドリルに取り組むのをすすめるか（トラックの先頭か、前のドリルを身に付けていて、自分はまだ） */
 function isRecommended(drill: Drill): boolean {
-  const history = getHistory();
   const i = DRILLS.indexOf(drill);
   const prev = DRILLS[i - 1];
-  const prevDone = !prev || prev.track !== drill.track || isMastered(history, prev.id);
-  return prevDone && !isMastered(history, drill.id);
+  const prevDone = !prev || prev.track !== drill.track || mastered(prev);
+  return prevDone && !mastered(drill);
 }
 
 function drillCard(drill: Drill): HTMLElement {
-  const history = getHistory();
-  const t = recentTally(history, drill.id);
-  const badge = isMastered(history, drill.id)
+  const t = recentTally(getHistory(), drill.id, chordsPerSession(drill));
+  const unit = drill.length > 1 ? "コード" : "問";
+  const badge = mastered(drill)
     ? h("span", { class: "badge done" }, "身に付いた")
     : isRecommended(drill)
       ? h("span", { class: "badge next" }, "次はこれ")
@@ -32,7 +33,7 @@ function drillCard(drill: Drill): HTMLElement {
     { class: "drill", onclick: () => void startQuiz(drill) },
     h("div", { class: "drill-head" }, h("span", { class: "drill-title" }, drill.title), badge),
     h("div", { class: "drill-desc" }, drill.description),
-    t.total > 0 ? h("div", { class: "drill-stat" }, `直近 ${t.total} 問で ${t.correct} 問正解`) : null,
+    t.total > 0 ? h("div", { class: "drill-stat" }, `直近 ${t.total} ${unit}で ${t.correct} ${unit}正解`) : null,
   );
 }
 

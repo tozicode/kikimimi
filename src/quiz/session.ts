@@ -1,18 +1,26 @@
-// 1 セッション（20 問）の進行。
+// 出題を作る。
 
 import type { Context, Drill, Rng } from "./drills";
 import { type AnswerRecord, choiceWeights, weightedPick } from "./stats";
 
-export const QUESTIONS_PER_SESSION = 20;
-
 export interface Question {
-  answer: string;
+  /** 正解の選択肢（鳴らす順。進行の書き取り以外は 1 つ） */
+  answer: string[];
   ctx: Context;
 }
 
-/** 苦手を多めに混ぜて 1 問作る。直前と同じ答えは重みを下げて続きにくくする */
+/**
+ * 苦手を多めに混ぜて 1 問作る。直前の問題の最後と同じ答えは重みを下げて続きにくくし、
+ * 進行の中では同じコードを続けない。
+ */
 export function makeQuestion(drill: Drill, history: AnswerRecord[], rng: Rng, prevAnswer?: string): Question {
   const ids = drill.choices.map((c) => c.id);
-  const weights = choiceWeights(history, drill.id, ids).map((w, i) => (ids[i] === prevAnswer ? w / 3 : w));
-  return { answer: weightedPick(ids, weights, rng), ctx: drill.makeContext(rng) };
+  const base = choiceWeights(history, drill.id, ids);
+  const answer: string[] = [];
+  for (let i = 0; i < drill.length; i++) {
+    const prev = i === 0 ? prevAnswer : answer[i - 1];
+    const weights = base.map((w, k) => (ids[k] !== prev ? w : i === 0 ? w / 3 : 0));
+    answer.push(weightedPick(ids, weights, rng));
+  }
+  return { answer, ctx: drill.makeContext(rng) };
 }
