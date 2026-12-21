@@ -38,6 +38,14 @@ describe("ドリル", () => {
     expect(r.detail).toBe("キー C なら F（F・A・C）");
   });
 
+  it("ベースの度数はローマ数字で答え、音名は参考として添える", () => {
+    const d = findDrill("bass-degree");
+    expect(d.choices.map((c) => c.label)).toEqual(["I", "II", "III", "IV", "V", "VI", "VII"]);
+    const r = d.render("2", { tonic: { letter: 5, acc: 0 }, inversion: 0, low: 55 });
+    expect(r.title).toBe("III");
+    expect(r.detail).toBe("キー A なら C♯");
+  });
+
   it("同じ状況なら同じ選択肢は同じ音になる（聴き比べのため）", () => {
     const d = findDrill("quality-seventh");
     const ctx = { rootPc: 3, inversion: 1, low: 50 };

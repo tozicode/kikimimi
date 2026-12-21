@@ -5,6 +5,7 @@
 import {
   MAJOR_KEYS,
   QUALITIES,
+  ROMAN,
   type QualityId,
   chordTones,
   chordWithTones,
@@ -62,7 +63,6 @@ export interface Drill {
 
 // ---- トラック①：機能和声 ----
 
-const MOVABLE_DO = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"];
 
 function keyContext(rng: Rng): Context {
   return {
@@ -77,7 +77,7 @@ const bassDegree: Drill = {
   track: 1,
   title: "ベースの度数",
   description: "キーの中でベース音が何度か",
-  choices: MOVABLE_DO.map((solfa, i) => ({ id: String(i), label: `${i + 1}（${solfa}）` })),
+  choices: ROMAN.map((roman, i) => ({ id: String(i), label: roman })),
   needsCadence: true,
   makeContext: keyContext,
   render(choiceId, ctx) {
@@ -85,7 +85,7 @@ const bassDegree: Drill = {
     const note = scaleNote(ctx.tonic!, degree);
     return {
       notes: [bassNote(pitchClass(note))],
-      title: `${degree + 1}度（${MOVABLE_DO[degree]}）`,
+      title: ROMAN[degree],
       detail: `キー ${noteName(ctx.tonic!)} なら ${noteName(note)}`,
     };
   },

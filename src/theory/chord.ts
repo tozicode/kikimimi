@@ -80,7 +80,8 @@ export function scaleNote(tonic: Note, degree: number): Note {
   return transpose(tonic, degree, MAJOR_SCALE_SEMIS[degree]);
 }
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+/** 度数のローマ数字（0 始まり） */
+export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 const DIATONIC_TRIADS: QualityId[] = ["M", "m", "m", "M", "M", "m", "dim"];
 const DIATONIC_SEVENTHS: QualityId[] = ["M7", "m7", "m7", "M7", "7", "m7", "m7b5"];
 
