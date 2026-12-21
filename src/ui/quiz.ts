@@ -7,7 +7,7 @@ import { noteName, pitchClass } from "../theory/note";
 import { AFTER_CADENCE, type SoundEvent, arpeggio, cadence } from "../theory/voicing";
 import { h, mount } from "./dom";
 import { showHome } from "./home";
-import { addRecord, getHistory } from "./store";
+import { addRecord, getHistory, getInstrument } from "./store";
 
 interface Session {
   drill: Drill;
@@ -70,7 +70,7 @@ function loadingScreen(message: string, retry?: () => void): void {
 export async function startQuiz(drill: Drill): Promise<void> {
   loadingScreen("音源を読み込んでいます…");
   try {
-    await prepareAudio((done, total) => {
+    await prepareAudio(getInstrument(), (done, total) => {
       const p = document.querySelector(".center p");
       if (p) p.textContent = `音源を読み込んでいます…（${done} / ${total}）`;
     });

@@ -24,7 +24,7 @@ export default defineConfig(({ command }) => ({
         ],
       },
       workbox: {
-        // ピアノのサンプルもインストール時に端末へ保存し、オフラインでも鳴らせるようにする
+        // 音源のサンプルもインストール時に端末へ保存し、オフラインでも鳴らせるようにする
         globPatterns: ["**/*.{js,css,html,svg,png,mp3}"],
       },
     }),

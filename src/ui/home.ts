@@ -1,12 +1,13 @@
 // ホーム画面：ドリルの一覧。
 
-import { SAMPLE_CREDIT } from "./credits";
+import { INSTRUMENTS, type InstrumentId } from "../audio/player";
+import { SAMPLE_CREDITS } from "./credits";
 import { DRILLS, type Drill, TRACK_NAMES, chordsPerSession } from "../quiz/drills";
 import { isMastered, recentTally } from "../quiz/stats";
 import { h, mount } from "./dom";
 import { startQuiz } from "./quiz";
 import { showStats } from "./statsView";
-import { getHistory } from "./store";
+import { getHistory, getInstrument, setInstrument } from "./store";
 
 const EARPHONE_KEY = "kikimimi.earphoneNotice";
 
@@ -58,6 +59,26 @@ function earphoneNotice(): HTMLElement | null {
   return box;
 }
 
+/** 音色の切り替え */
+function instrumentPicker(): HTMLElement {
+  const buttons = (Object.keys(INSTRUMENTS) as InstrumentId[]).map((id) => {
+    const button = h(
+      "button",
+      {
+        class: "small",
+        "aria-pressed": String(id === getInstrument()),
+        onclick: () => {
+          setInstrument(id);
+          for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+        },
+      },
+      INSTRUMENTS[id].label,
+    );
+    return button;
+  });
+  return h("div", { class: "instruments", role: "group", "aria-label": "音色" }, h("span", { class: "sub" }, "音色"), buttons);
+}
+
 export function showHome(): void {
   const tracks = ([1, 2] as const).map((track) =>
     h(
@@ -70,8 +91,9 @@ export function showHome(): void {
   mount(
     h("header", { class: "home-header" }, h("h1", {}, "kikimimi"), h("p", { class: "sub" }, "聞き耳 ― コード音感の訓練")),
     earphoneNotice(),
+    instrumentPicker(),
     ...tracks,
     h("nav", { class: "home-nav" }, h("button", { class: "secondary", onclick: showStats }, "統計を見る")),
-    h("footer", {}, SAMPLE_CREDIT),
+    h("footer", {}, SAMPLE_CREDITS.map((c) => h("p", {}, c))),
   );
 }
