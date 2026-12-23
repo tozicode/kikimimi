@@ -16,7 +16,8 @@
 - `src/theory/` : 音楽理論（音名の綴り・コードの構成音・ダイアトニック・ボイシング）。純粋関数
 - `src/quiz/` : ドリルの定義（`drills.ts`）、出題（`session.ts`）、記録の集計と重み付け（`stats.ts`）。ドリルは「状況（キー・根音・転回形）」を作り、任意の選択肢をその状況で鳴らせる（聴き比べに使う）。**ドリルを足したら `DRILLS` に易しい順で並べる**（次のドリルのおすすめは並び順で決まる）
 - `src/audio/player.ts` : Tone.js のサンプラーで再生。予約した音は Transport ごと止める
-- `src/ui/` : 画面（ホーム・出題・結果・統計）。UI フレームワークは使わず `dom.ts` の `h()` で組む
+- `src/quiz/listening.ts`・`src/audio/listening.ts` : 聞き流し。1 問の時間割と、端末の中での WAV 作り。答えの声は `tools/make-voices.py`（VOICEVOX のエンジンが必要）で作る
+- `src/ui/` : 画面（ホーム・出題・結果・統計・聞き流し）。UI フレームワークは使わず `dom.ts` の `h()` で組む
 
 ## 確認のしかた
 

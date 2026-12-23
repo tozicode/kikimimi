@@ -45,12 +45,15 @@ export const INSTRUMENTS: Record<InstrumentId, Instrument> = {
   guitar: { label: "エレキギター", dir: "electric-guitar-clean", files: guitarFiles(), volume: 6 },
 };
 
+type Buffers = Record<string, Tone.ToneAudioBuffer>;
+
 /** いま鳴らす音色のサンプラー */
 let sampler: Tone.Sampler | null = null;
-const loaded = new Map<InstrumentId, Promise<Tone.Sampler>>();
+const samplers = new Map<InstrumentId, Tone.Sampler>();
+const loaded = new Map<InstrumentId, Promise<Buffers>>();
 
-async function loadSampler(id: InstrumentId, onProgress?: (done: number, total: number) => void): Promise<Tone.Sampler> {
-  const { dir, files, volume } = INSTRUMENTS[id];
+async function fetchBuffers(id: InstrumentId, onProgress?: (done: number, total: number) => void): Promise<Buffers> {
+  const { dir, files } = INSTRUMENTS[id];
   const entries = Object.entries(files);
   let done = 0;
   onProgress?.(0, entries.length);
@@ -61,7 +64,23 @@ async function loadSampler(id: InstrumentId, onProgress?: (done: number, total: 
       return [note, buf] as const;
     }),
   );
-  return new Tone.Sampler({ urls: Object.fromEntries(buffers), release: 1.2, volume }).toDestination();
+  return Object.fromEntries(buffers);
+}
+
+/** 音色のサンプルを読み込む（2 回目からは読み込み済みのものを返す） */
+export function loadInstrument(id: InstrumentId, onProgress?: (done: number, total: number) => void): Promise<Buffers> {
+  let loading = loaded.get(id);
+  if (!loading) {
+    loading = fetchBuffers(id, onProgress);
+    loaded.set(id, loading);
+    loading.catch(() => loaded.delete(id)); // 次のタップでやり直せるようにする
+  }
+  return loading;
+}
+
+/** いまの Tone.js のコンテキストで鳴るサンプラーを作る */
+export function createSampler(id: InstrumentId, buffers: Buffers): Tone.Sampler {
+  return new Tone.Sampler({ urls: buffers, release: 1.2, volume: INSTRUMENTS[id].volume }).toDestination();
 }
 
 /**
@@ -74,15 +93,10 @@ export async function prepareAudio(
 ): Promise<void> {
   // AudioContext の再開は、サンプルの読み込みと並行して待つ
   const started = Tone.start();
-  let loading = loaded.get(id);
-  if (!loading) {
-    loading = loadSampler(id, onProgress);
-    loaded.set(id, loading);
-    loading.catch(() => loaded.delete(id)); // 次のタップでやり直せるようにする
-  }
-  const next = await loading;
+  const buffers = await loadInstrument(id, onProgress);
   await started;
-  sampler = next;
+  sampler = samplers.get(id) ?? createSampler(id, buffers);
+  samplers.set(id, sampler);
 }
 
 let endTimer: number | undefined;

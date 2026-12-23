@@ -410,6 +410,13 @@ footer {
   font-weight: bold;
 }
 
+/* ---- 聞き流し ---- */
+
+.listen audio {
+  width: 100%;
+  margin: 16px 0;
+}
+
 /* ---- 結果 ---- */
 
 .result-title {
