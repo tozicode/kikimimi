@@ -81,6 +81,20 @@ export function cadence(tonicPc: number, minor = false): SoundEvent[] {
 /** カデンツが鳴り終わってから出題の音を鳴らすまでの時刻 */
 export const AFTER_CADENCE = 4.2;
 
+/** 和音を伸ばす長さ */
+export const CHORD_DUR = 2.2;
+/** 続けて鳴らすコードの間隔 */
+export const PROGRESSION_STEP = 1.2;
+
+/** 和音の並びを at 秒後から順に鳴らす。最後の和音は lastDur 秒伸ばす */
+export function sequence(chords: number[][], at = 0, lastDur = CHORD_DUR): SoundEvent[] {
+  return chords.map((notes, i) => ({
+    notes,
+    at: at + i * PROGRESSION_STEP,
+    dur: i === chords.length - 1 ? lastDur : PROGRESSION_STEP - 0.05,
+  }));
+}
+
 /** 分散和音（低い音から順に鳴らし、最後まで伸ばす） */
 export function arpeggio(notes: number[], gap = 0.35): SoundEvent[] {
   const sorted = [...notes].sort((a, b) => a - b);

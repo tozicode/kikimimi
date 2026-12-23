@@ -3,7 +3,7 @@
 
 import * as Tone from "tone";
 import type { Drill } from "../quiz/drills";
-import { listeningItem, voiceFile } from "../quiz/listening";
+import { listeningItem, voiceFiles } from "../quiz/listening";
 import { makeQuestion } from "../quiz/session";
 import type { AnswerRecord } from "../quiz/stats";
 import { type InstrumentId, createSampler, loadInstrument } from "./player";
@@ -51,11 +51,12 @@ export async function buildListening(
   signal: AbortSignal,
 ): Promise<Blob> {
   const buffers = await loadInstrument(instrument);
+  const files = new Set(drill.choices.flatMap((c) => voiceFiles(drill, [c.id])));
   const voices = new Map(
     await Promise.all(
-      drill.choices.map(async (c) => {
-        const url = `${import.meta.env.BASE_URL}voices/zundamon/${voiceFile(c.label)}.mp3`;
-        return [c.id, await new Tone.ToneAudioBuffer().load(url)] as const;
+      [...files].map(async (file) => {
+        const url = `${import.meta.env.BASE_URL}voices/zundamon/${file}.mp3`;
+        return [file, await new Tone.ToneAudioBuffer().load(url)] as const;
       }),
     ),
   );
@@ -66,9 +67,9 @@ export async function buildListening(
   while (seconds < minutes * 60) {
     signal.throwIfAborted();
     const q = makeQuestion(drill, history, Math.random, prev);
-    prev = q.answer[0];
-    const voice = voices.get(prev)!;
-    const item = listeningItem(drill, q, voice.duration);
+    prev = q.answer.at(-1);
+    const speech = voiceFiles(drill, q.answer).map((f) => voices.get(f)!);
+    const item = listeningItem(drill, q, speech.reduce((s, v) => s + v.duration, 0));
     const rendered = await Tone.Offline(
       () => {
         const sampler = createSampler(instrument, buffers);
@@ -76,7 +77,11 @@ export async function buildListening(
           const names = e.notes.map((m) => Tone.Frequency(m, "midi").toNote());
           sampler.triggerAttackRelease(names, e.dur, e.at);
         }
-        new Tone.Player({ url: voice, volume: VOICE_VOLUME }).toDestination().start(item.voiceAt);
+        let at = item.voiceAt;
+        for (const voice of speech) {
+          new Tone.Player({ url: voice, volume: VOICE_VOLUME }).toDestination().start(at);
+          at += voice.duration;
+        }
       },
       item.duration,
       1,

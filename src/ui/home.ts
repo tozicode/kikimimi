@@ -2,7 +2,7 @@
 
 import { INSTRUMENTS, type InstrumentId } from "../audio/player";
 import { SAMPLE_CREDITS } from "./credits";
-import { DRILLS, type Drill, TRACK_NAMES, chordsPerSession, findDrill } from "../quiz/drills";
+import { DRILLS, type Drill, TRACK_NAMES, chordsPerSession } from "../quiz/drills";
 import { isMastered, recentTally } from "../quiz/stats";
 import { h, mount } from "./dom";
 import { startListening } from "./listen";
@@ -30,13 +30,19 @@ function drillCard(drill: Drill): HTMLElement {
     : isRecommended(drill)
       ? h("span", { class: "badge next" }, "次はこれ")
       : null;
-  return h(
+  const card = h(
     "button",
     { class: "drill", onclick: () => void startQuiz(drill) },
     h("div", { class: "drill-head" }, h("span", { class: "drill-title" }, drill.title), badge),
     h("div", { class: "drill-desc" }, drill.description),
     t.total > 0 ? h("div", { class: "drill-stat" }, `直近 ${t.total} ${unit}で ${t.correct} ${unit}正解`) : null,
   );
+  const listen = h(
+    "button",
+    { class: "listen-button", "aria-label": `${drill.title}を聞き流す`, onclick: () => void startListening(drill) },
+    "聞き流し",
+  );
+  return h("div", { class: "drill-row" }, card, listen);
 }
 
 function earphoneNotice(): HTMLElement | null {
@@ -58,22 +64,6 @@ function earphoneNotice(): HTMLElement | null {
     ),
   );
   return box;
-}
-
-/** 聞き流し（試作。iPhone で画面を消しても鳴り続けるかを確かめるため、まず 1 ドリルだけ） */
-function listeningSection(): HTMLElement {
-  const drill = findDrill("diatonic-triad");
-  return h(
-    "section",
-    { class: "track" },
-    h("h2", {}, "聞き流し（試作）"),
-    h(
-      "button",
-      { class: "drill", onclick: () => void startListening(drill) },
-      h("div", { class: "drill-title" }, drill.title),
-      h("div", { class: "drill-desc" }, "出題と答えが順に流れる。操作はいらない（約 10 分）"),
-    ),
-  );
 }
 
 /** 音色の切り替え */
@@ -111,7 +101,6 @@ export function showHome(): void {
     h("header", { class: "home-header" }, h("h1", {}, "kikimimi"), h("p", { class: "sub" }, "聞き耳 ― コード音感の訓練")),
     earphoneNotice(),
     instrumentPicker(),
-    listeningSection(),
     ...tracks,
     h("nav", { class: "home-nav" }, h("button", { class: "secondary", onclick: showStats }, "統計を見る")),
     h("footer", {}, SAMPLE_CREDITS.map((c) => h("p", {}, c))),

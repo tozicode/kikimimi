@@ -55,6 +55,8 @@ export interface Choice {
   label: string;
   /** ラベルの下に小さく添える説明 */
   note?: string;
+  /** 読み上げのファイル名。省くとラベルから作る（listening.ts の voiceFile） */
+  voice?: string;
 }
 
 export interface Drill {
@@ -243,7 +245,7 @@ function patternDrill(id: string, title: string, description: string, patterns: 
     group: "定番進行",
     title,
     description,
-    choices: patterns.map((p) => ({ id: p, label: PATTERNS[p].name, note: PATTERNS[p].romans.join(" → ") })),
+    choices: patterns.map((p) => ({ id: p, label: PATTERNS[p].name, note: PATTERNS[p].romans.join(" → "), voice: p })),
     length: 1,
     questions: PROGRESSION_QUESTIONS,
     needsCadence: true,
@@ -282,7 +284,11 @@ function qualityDrill(
     group: rootBass ? "響きを足したコード" : "基本のコード",
     title,
     description,
-    choices: qualities.map((q) => ({ id: q, label: QUALITIES[q].label })),
+    choices: qualities.map((q) => ({
+      id: q,
+      label: QUALITIES[q].label,
+      voice: q === "M" ? "major" : q === "m" ? "minor" : undefined,
+    })),
     length: 1,
     questions: QUESTIONS,
     needsCadence: false,

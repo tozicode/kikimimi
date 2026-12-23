@@ -4,7 +4,7 @@ import { playEvents, prepareAudio, stopAll } from "../audio/player";
 import { type Drill, type Rendered, keyName } from "../quiz/drills";
 import { type Question, makeQuestion } from "../quiz/session";
 import { pitchClass } from "../theory/note";
-import { AFTER_CADENCE, type SoundEvent, arpeggio, cadence } from "../theory/voicing";
+import { AFTER_CADENCE, PROGRESSION_STEP, type SoundEvent, arpeggio, cadence, sequence } from "../theory/voicing";
 import { h, mount } from "./dom";
 import { showHome } from "./home";
 import { addRecord, getHistory, getInstrument } from "./store";
@@ -18,21 +18,9 @@ interface Session {
   mistakes: { answer: string[]; given: string[] }[];
 }
 
-const CHORD_DUR = 2.2;
-/** 進行の書き取りで、コードを鳴らす間隔 */
-const PROGRESSION_STEP = 1.2;
 
 function render(s: Session, choiceIds: string[]): Rendered[] {
   return choiceIds.map((id) => s.drill.render(id, s.question.ctx));
-}
-
-/** 和音の並びを at 秒後から順に鳴らす。最後の和音は lastDur 秒伸ばす */
-function sequence(chords: number[][], at = 0, lastDur = CHORD_DUR): SoundEvent[] {
-  return chords.map((notes, i) => ({
-    notes,
-    at: at + i * PROGRESSION_STEP,
-    dur: i === chords.length - 1 ? lastDur : PROGRESSION_STEP - 0.05,
-  }));
 }
 
 const chordsOf = (s: Session, choiceIds: string[]): number[][] => render(s, choiceIds).flatMap((r) => r.chords);

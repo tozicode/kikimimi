@@ -141,6 +141,25 @@ button.small {
   margin-top: 6px;
 }
 
+.drill-row {
+  display: flex;
+  gap: 8px;
+}
+
+.drill-row .drill {
+  flex: 1;
+  min-width: 0;
+}
+
+.listen-button {
+  flex-shrink: 0;
+  padding: 8px 10px;
+  font-size: 0.8em;
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--panel-hi);
+}
+
 .drill {
   text-align: left;
   background: var(--panel);
