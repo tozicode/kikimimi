@@ -1,9 +1,9 @@
 // 出題画面と結果画面。
 
 import { playEvents, prepareAudio, stopAll } from "../audio/player";
-import type { Drill, Rendered } from "../quiz/drills";
+import { type Drill, type Rendered, keyName } from "../quiz/drills";
 import { type Question, makeQuestion } from "../quiz/session";
-import { noteName, pitchClass } from "../theory/note";
+import { pitchClass } from "../theory/note";
 import { AFTER_CADENCE, type SoundEvent, arpeggio, cadence } from "../theory/voicing";
 import { h, mount } from "./dom";
 import { showHome } from "./home";
@@ -35,23 +35,25 @@ function sequence(chords: number[][], at = 0, lastDur = CHORD_DUR): SoundEvent[]
   }));
 }
 
-const answerNotes = (s: Session): number[][] => render(s, s.question.answer).map((r) => r.notes);
+const chordsOf = (s: Session, choiceIds: string[]): number[][] => render(s, choiceIds).flatMap((r) => r.chords);
+const answerNotes = (s: Session): number[][] => chordsOf(s, s.question.answer);
 
 /** 出題の音。withCadence なら（ドリルが必要とする場合）カデンツから鳴らす */
 function questionEvents(s: Session, withCadence: boolean): SoundEvent[] {
-  const tonic = s.question.ctx.tonic;
+  const { tonic, minor } = s.question.ctx;
   if (withCadence && s.drill.needsCadence && tonic) {
-    return [...cadence(pitchClass(tonic)), ...sequence(answerNotes(s), AFTER_CADENCE)];
+    return [...cadence(pitchClass(tonic), minor), ...sequence(answerNotes(s), AFTER_CADENCE)];
   }
   return sequence(answerNotes(s));
 }
 
 /** 聴き比べ：正解 → 答えた選択肢 */
 function comparisonEvents(s: Session, given: string[]): SoundEvent[] {
-  const second = (given.length - 1) * PROGRESSION_STEP + 2.0;
+  const right = answerNotes(s);
+  const second = (right.length - 1) * PROGRESSION_STEP + 2.0;
   return [
-    ...sequence(answerNotes(s), 0, 1.6),
-    ...sequence(render(s, given).map((r) => r.notes), second, 1.6),
+    ...sequence(right, 0, 1.6),
+    ...sequence(chordsOf(s, given), second, 1.6),
   ];
 }
 
@@ -111,7 +113,7 @@ function singleAnswer(s: Session, given: string[], correct: boolean): HTMLElemen
 function progressionAnswer(s: Session, given: string[]): HTMLElement[] {
   const wrong = render(s, given);
   return [
-    h("p", { class: "label" }, `正解（キー ${noteName(s.question.ctx.tonic!)}）`),
+    h("p", { class: "label" }, `正解（キー ${keyName(s.question.ctx)}）`),
     h(
       "ol",
       { class: "answer-list" },
@@ -145,7 +147,7 @@ function showQuestion(s: Session): void {
   const play = (events: SoundEvent[]) => void playEvents(events);
 
   const choiceButtons = drill.choices.map((c) =>
-    h("button", { class: "choice", "data-id": c.id, onclick: () => choose(c.id) }, c.label),
+    h("button", { class: "choice", "data-id": c.id, onclick: () => choose(c.id) }, c.label, c.note && h("span", { class: "choice-note" }, c.note)),
   );
 
   // 進行の書き取りの解答欄
@@ -211,7 +213,7 @@ function showQuestion(s: Session): void {
     "div",
     { class: "play-buttons" },
     h("button", { onclick: () => play(questionEvents(s, false)) }, "もう一度"),
-    isProgression
+    answerNotes(s).length > 1
       ? h("button", { onclick: () => play(sequence(answerNotes(s).map((notes) => [notes[0]]))) }, "ベースだけ")
       : h("button", { onclick: () => play(arpeggio(answerNotes(s)[0])) }, "分散和音"),
     drill.needsCadence ? h("button", { onclick: () => play(questionEvents(s, true)) }, "カデンツから") : null,

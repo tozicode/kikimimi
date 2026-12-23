@@ -85,7 +85,9 @@ export function showHome(): void {
       "section",
       { class: "track" },
       h("h2", {}, TRACK_NAMES[track]),
-      DRILLS.filter((d) => d.track === track).map(drillCard),
+      DRILLS.filter((d) => d.track === track).flatMap((d, i, list) =>
+        d.group === list[i - 1]?.group ? [drillCard(d)] : [h("h3", {}, d.group), drillCard(d)],
+      ),
     ),
   );
   mount(

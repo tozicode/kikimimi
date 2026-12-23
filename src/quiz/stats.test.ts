@@ -63,4 +63,13 @@ describe("出題の重み付け", () => {
       for (let k = 1; k < 4; k++) expect(answer[k]).not.toBe(answer[k - 1]);
     }
   });
+
+  it("外のコードを含む進行には、外のコードがちょうど 1 つ入る", () => {
+    const d = findDrill("progression-outside");
+    for (let i = 0; i < 200; i++) {
+      const { answer } = makeQuestion(d, [], Math.random);
+      expect(answer.filter((a) => d.exactlyOne!.includes(a))).toHaveLength(1);
+      expect(answer).toHaveLength(3);
+    }
+  });
 });

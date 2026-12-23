@@ -134,6 +134,13 @@ button.small {
   color: var(--muted);
 }
 
+.track h3 {
+  font-size: 0.85em;
+  font-weight: normal;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
 .drill {
   text-align: left;
   background: var(--panel);
@@ -232,7 +239,8 @@ footer {
 
 .choices.n3,
 .choices.n6,
-.choices.n7 {
+.choices.n7,
+.choices.n12 {
   grid-template-columns: repeat(3, 1fr);
 }
 
@@ -241,6 +249,13 @@ footer {
   font-size: 1.1em;
   font-weight: bold;
   background: var(--panel);
+}
+
+.choice-note {
+  display: block;
+  font-size: 0.65em;
+  font-weight: normal;
+  color: var(--muted);
 }
 
 .choice:disabled {
@@ -381,6 +396,7 @@ footer {
 }
 
 .answer-detail {
+  white-space: pre-line;
   color: var(--muted);
 }
 

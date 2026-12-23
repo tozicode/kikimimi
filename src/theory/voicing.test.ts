@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arpeggio, bassNote, cadence, closeVoicing, lowestAtOrAbove } from "./voicing";
+import { arpeggio, bassNote, cadence, closeVoicing, lowestAtOrAbove, tensionVoicing } from "./voicing";
 
 describe("ボイシング", () => {
   it("low 以上で最も低い位置を返す", () => {
@@ -50,5 +50,22 @@ describe("ボイシング", () => {
   it("分散和音は低い音から鳴らす", () => {
     const a = arpeggio([67, 60, 64]);
     expect(a.map((e) => e.notes[0])).toEqual([60, 64, 67]);
+  });
+});
+
+describe("テンションとマイナーの配置", () => {
+  it("テンションは 3・5・7 度より上に置く", () => {
+    // C7(♯9)：♯9（E♭）が 3 度（E）のすぐ下に来ない
+    for (const inversion of [0, 1, 2]) {
+      const notes = tensionVoicing([0, 4, 7, 10, 3], inversion, 55);
+      expect(notes[0]).toBe(48);
+      expect(Math.max(...notes) % 12).toBe(3);
+      expect([...notes].sort((a, b) => a - b)).toEqual(notes);
+    }
+  });
+
+  it("短調のカデンツは Im–IVm–V7–Im", () => {
+    const pcs = cadence(9, true).map((e) => [...new Set(e.notes.map((n) => n % 12))].sort((a, b) => a - b));
+    expect(pcs).toEqual([[0, 4, 9], [2, 5, 9], [2, 4, 8, 11], [0, 4, 9]]);
   });
 });
